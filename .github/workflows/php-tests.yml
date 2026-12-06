@@ -57,5 +57,5 @@ jobs:
 
       - name: Проверить Composer autoload через init.php
         run: |
-          composer dump-autoload --working-dir=local --no-interaction --strict-psr
+          composer dump-autoload --working-dir=local --no-interaction --optimize --strict-psr
           composer --working-dir=local run-script test:autoload-composer
