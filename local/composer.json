@@ -21,6 +21,7 @@
         "test:secure-ajax": "php ../tests/secure_ajax_handler_smoke.php",
         "test": [
             "@test:autoload-fallback",
+            "@test:support-utilities",
             "@test:compatibility",
             "@test:forms",
             "@test:video-url-parser",
@@ -93,6 +94,7 @@
         "test:advanced-module-events": "php ../tests/advanced_module_events_smoke.php",
         "test:advanced-module-agents": "php ../tests/advanced_module_agents_smoke.php",
         "test:advanced-module-migrations": "php ../tests/advanced_module_migrations_smoke.php",
-        "test:advanced-marketplace-updater": "php ../tests/advanced_marketplace_updater_smoke.php"
+        "test:advanced-marketplace-updater": "php ../tests/advanced_marketplace_updater_smoke.php",
+        "test:support-utilities": "php ../tests/support_utilities_smoke.php"
     }
 }
