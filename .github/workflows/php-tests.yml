@@ -49,7 +49,7 @@ jobs:
       - name: Проверить синтаксис PHP и composer.json
         run: |
           composer validate --strict --working-dir=local
-          find local tests templates docs -path './local/vendor' -prune -o -name '*.php' -print0 | xargs -0 -n1 -P4 php -l
+          find local tests templates docs -path 'local/vendor' -prune -o -name '*.php' -print0 | xargs -0 -n1 -P4 php -l
 
       - name: Проверить резервный автозагрузчик и автономные тесты
         working-directory: local
