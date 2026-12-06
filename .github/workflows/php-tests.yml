@@ -5,15 +5,31 @@ on:
     branches:
       - main
       - 'feature/**'
+    paths-ignore:
+      - '**.md'
+      - '.gitignore'
+      - '.editorconfig'
   pull_request:
     branches:
       - main
       - 'feature/**'
+    paths-ignore:
+      - '**.md'
+      - '.gitignore'
+      - '.editorconfig'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   tests:
     name: PHP ${{ matrix.php }} — тесты совместимости
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -30,9 +46,10 @@ jobs:
           extensions: iconv
           coverage: none
 
-      - name: Проверить синтаксис PHP
+      - name: Проверить синтаксис PHP и composer.json
         run: |
-          find local tests templates -name '*.php' -print0 | xargs -0 -n1 php -l
+          composer validate --strict --working-dir=local
+          find local tests templates docs -path './local/vendor' -prune -o -name '*.php' -print0 | xargs -0 -n1 -P4 php -l
 
       - name: Проверить резервный автозагрузчик и автономные тесты
         working-directory: local
@@ -40,5 +57,5 @@ jobs:
 
       - name: Проверить Composer autoload через init.php
         run: |
-          composer dump-autoload --working-dir=local --no-interaction
+          composer dump-autoload --working-dir=local --no-interaction --strict-psr
           composer --working-dir=local run-script test:autoload-composer
