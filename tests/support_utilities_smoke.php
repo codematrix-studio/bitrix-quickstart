@@ -153,4 +153,4 @@ supportUtilitiesExpect(
     'Windows-1251 conversion should round-trip Cyrillic text.'
 );
 
-echo "Проверки Support utilities пройдены.\\n";
+echo "Проверки Support utilities пройдены.\n";
