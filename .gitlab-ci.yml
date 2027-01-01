@@ -1,0 +1,40 @@
+# GitLab CI: проверки PHP и автономные тесты Bitrix QuickStart.
+# Требуется GitLab Runner с Docker executor.
+
+stages:
+  - test
+
+variables:
+  COMPOSER_ALLOW_SUPERUSER: "1"
+  COMPOSER_CACHE_DIR: "$CI_PROJECT_DIR/.composer-cache"
+
+php-tests:
+  stage: test
+  image: "php:${PHP_VERSION}-cli"
+  parallel:
+    matrix:
+      - PHP_VERSION: ["8.1", "8.2", "8.3", "8.4", "8.5"]
+  cache:
+    key: "composer-${PHP_VERSION}"
+    paths:
+      - .composer-cache/
+    policy: pull-push
+  before_script:
+    - apt-get update
+    - apt-get install -y --no-install-recommends ca-certificates curl git unzip
+    - rm -rf /var/lib/apt/lists/*
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - php --version
+    - composer --version
+  script:
+    - composer validate --strict --working-dir=local
+    - find local tests templates docs -path 'local/vendor' -prune -o -name '*.php' -print0 | xargs -0 -n1 -P4 php -l
+    - composer test --working-dir=local
+    - composer dump-autoload --working-dir=local --no-interaction --optimize --strict-psr
+    - composer --working-dir=local run-script test:autoload-composer
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH =~ /^feature\/.+/'
+  interruptible: true
+  timeout: 10 minutes
